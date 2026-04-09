@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>ڤیتافۆرج · ڕاهێنانی وەرزشی</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: #0b0e14;
+            background-image: radial-gradient(circle at 10% 20%, rgba(0, 255, 200, 0.05) 0%, transparent 35%),
+                              radial-gradient(circle at 90% 70%, rgba(50, 255, 150, 0.03) 0%, transparent 40%);
+            font-family: 'Segoe UI', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+        }
+        
+        .lang-btn {
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .lang-btn.active {
+            background: rgba(0, 220, 200, 0.25);
+            border-color: #2ef7c7;
+            color: #a3fceb;
+            box-shadow: 0 0 12px #0ef7cf40;
+        }
+        
+        [dir="rtl"] .space-x-2 > :not([hidden]) ~ :not([hidden]) {
+            --tw-space-x-reverse: 1;
+        }
+        [dir="rtl"] .space-x-3 > :not([hidden]) ~ :not([hidden]) {
+            --tw-space-x-reverse: 1;
+        }
+        
+        .glass-card {
+            background: rgba(20, 28, 35, 0.65);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(0, 255, 200, 0.12);
+            box-shadow: 0 20px 40px -8px rgba(0,0,0,0.7), 0 0 0 1px rgba(0, 255, 200, 0.05) inset;
+        }
+        .glass-input {
+            background: rgba(10, 16, 20, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 230, 200, 0.2);
+            color: #eef5ff;
+        }
+        .glass-input:focus {
+            border-color: #2ef7c7;
+            box-shadow: 0 0 12px #00e6b0aa, 0 0 0 1px #0ff3 inset;
+            outline: none;
+        }
+        .accent-glow {
+            color: #a3fceb;
+            text-shadow: 0 0 6px #0ff8, 0 0 2px #0ff;
+        }
+        .btn-primary {
+            background: rgba(0, 220, 200, 0.12);
+            border: 1.2px solid #2ef7c7;
+            color: #e0fff0;
+            backdrop-filter: blur(12px);
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .btn-primary:hover {
+            background: #0ef7cf22;
+            border-color: #6effe0;
+            box-shadow: 0 0 18px #00ffe1, 0 4px 8px -2px #00000060;
+            color: white;
+        }
+        .metric-highlight {
+            background: linear-gradient(145deg, #0e1c1f, #081214);
+            border-left: 6px solid #0ef7cf;
+            box-shadow: 0 8px 16px -6px #00000080, inset 0 0 0 1px #1f3a3a;
+        }
+        [dir="rtl"] .metric-highlight {
+            border-left: none;
+            border-right: 6px solid #0ef7cf;
+        }
+        .workout-log-item {
+            background: rgba(15, 22, 28, 0.7);
+            backdrop-filter: blur(6px);
+            border-bottom: 1px solid #2a4a4a;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0b1319; }
+        ::-webkit-scrollbar-thumb { background: #1a8f7a; border-radius: 8px; }
+        .muscle-selector-active {
+            background: #0ef7cf20 !important;
+            border: 1.5px solid #0ef7cf !important;
+            color: #bafff0 !important;
+            box-shadow: 0 0 12px #0ef7cf60;
+        }
+        .modal-overlay {
+            background: rgba(8, 14, 18, 0.85);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .creator-badge {
+            background: linear-gradient(135deg, #0ef7cf20, #0b1a1f);
+            border: 1px solid #0ef7cf40;
+            box-shadow: 0 0 20px #0ef7cf20;
+        }
+        .tab-btn {
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: rgba(0, 220, 200, 0.2);
+            border-bottom: 2px solid #0ef7cf;
+            color: #a3fceb;
+        }
+        .user-badge {
+            background: rgba(0, 220, 200, 0.1);
+            border: 1px solid #0ef7cf40;
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased p-4 md:p-5 min-h-screen flex items-start justify-center">
+
+<!-- AUTH MODAL (Login/Register) -->
+<div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay">
+    <div class="glass-card w-full max-w-md p-6 md:p-8 rounded-3xl shadow-2xl">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <span class="text-4xl">🏋️</span>
+                <h2 class="text-3xl font-bold accent-glow">ڤیتافۆرج</h2>
+            </div>
+            <div class="creator-badge px-3 py-1.5 rounded-full text-xs flex items-center gap-2">
+                <span class="text-cyan-300">⚡</span>
+                <span class="text-cyan-200/90">@DX_EXPERT</span>
+            </div>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="flex gap-2 mb-6 border-b border-cyan-800/30">
+            <button id="loginTab" class="tab-btn active px-4 py-2 text-sm font-medium flex-1" data-lang="login_tab">چوونەژوورەوە</button>
+            <button id="registerTab" class="tab-btn px-4 py-2 text-sm font-medium flex-1" data-lang="register_tab">خۆتۆمارکردن</button>
+        </div>
+        
+        <!-- Login Form -->
+        <form id="loginForm" class="space-y-4">
+            <div>
+                <label class="block text-xs uppercase tracking-wider text-cyan-300/80 mb-1" data-lang="username">ناوی بەکارهێنەر</label>
+                <input type="text" id="loginUsername" placeholder="username" required
+                       class="w-full p-3 rounded-xl glass-input text-base">
+            </div>
+            <div>
+                <label class="block text-xs uppercase tracking-wider text-cyan-300/80 mb-1" data-lang="password">وشەی نهێنی</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" required
+                       class="w-full p-3 rounded-xl glass-input text-base">
+            </div>
+            <button type="submit" 
+                    class="w-full btn-primary py-3.5 rounded-xl text-lg font-semibold shadow-lg mt-4">
+                <span data-lang="login_btn">🚪 چوونەژوورەوە</span>
+            </button>
+            <p id="loginError" class="text-red-400 text-sm text-center hidden"></p>
+        </form>
+        
+        <!-- Register Form (hidden by default) -->
+        <form id="registerForm" class="space-y-4 hidden">
+            <div>
+                <label class="block text-xs uppercase tracking-wider text-cyan-300/80 mb-1" data-lang="username">ناوی بەکارهێنەر</label>
+                <input type="text" id="regUsername" placeholder="username" required
+                       class="w-full p-3 rounded-xl glass-input text-base">
+            </div>
+            <div>
+                <label class="block text-xs uppercase tracking-wider text-cyan-300/80 mb-1" data-lang="fullname">ناوی تەواو</label>
+                <input type="text" id="regFullname" placeholder="ئەلێکس" required
+                       class="w-full p-3 rounded-xl glass-input text-base">
+            </div>
+            <div>
+                <label class="block text-xs uppercase tracking-wider text-cyan-300/80 mb-1" data-lang="password">وشەی نهێنی</label>
+                <input type="password" id="regPassword" placeholder="••••••••" required
+                       class="w-full p-3 rounded-xl glass-input text-base">
+            </div>
+            <div>
+                <label class="block text-xs uppercase tracking-wider text-cyan-300/80 mb-1" data-lang="confirm_password">دووبارە وشەی نهێنی</label>
+                <input type="password" id="regConfirmPassword" placeholder="••••••••" required
+                       class="w-full p-3 rounded-xl glass-input text-base">
+            </div>
+            <button type="submit" 
+                    class="w-full btn-primary py-3.5 rounded-xl text-lg font-semibold shadow-lg mt-4">
+                <span data-lang="register_btn">📝 خۆتۆمارکردن</span>
+            </button>
+            <p id="registerError" class="text-red-400 text-sm text-center hidden"></p>
+        </form>
+        
+        <!-- Language Switcher in Auth -->
+        <div class="flex justify-center gap-2 mt-6">
+            <button id="authLangEn" class="lang-btn active px-3 py-1.5 rounded-lg text-sm glass-input">EN</button>
+            <button id="authLangCkb" class="lang-btn px-3 py-1.5 rounded-lg text-sm glass-input">کوردی</button>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN APP CONTAINER (hidden until login) -->
+<div id="mainApp" class="w-full max-w-5xl mx-auto transition-all duration-300 hidden">
+
+    <!-- HEADER -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+            <div class="flex gap-2">
+                <button id="langEn" class="lang-btn active px-3 py-1.5 rounded-lg text-sm glass-input">EN</button>
+                <button id="langCkb" class="lang-btn px-3 py-1.5 rounded-lg text-sm glass-input">کوردی</button>
+            </div>
+            <div class="creator-badge px-3 py-1.5 rounded-full text-xs flex items-center gap-2">
+                <span class="text-cyan-300">⚡</span>
+                <span class="text-cyan-200/90">@DX_EXPERT</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="user-badge px-4 py-1.5 rounded-full text-sm flex items-center gap-2">
+                <span>👤</span>
+                <span id="currentUsername"></span>
+            </div>
+            <button id="logoutBtn" class="text-red-300/80 hover:text-red-200 text-sm underline decoration-red-400/30" data-lang="logout">چوونەدەرەوە</button>
+        </div>
+    </div>
+
+    <!-- ONBOARDING MODAL (for new users) -->
+    <div id="onboardingOverlay" class="fixed inset-0 z-40 flex items-center justify-center p-4 modal-overlay hidden">
+        <div class="glass-card w-full max-w-md p-6 md:p-8 rounded-3xl shadow-2xl">
+            <div class="flex items-center gap-3 mb-6">
+                <span class="text-4xl">🏋️</span>
+                <h2 class="text-3xl font-bold accent-glow tracking-tight" data-lang="welcome_title">بەخێربێیت</h2>
+            </div>
+            <p class="text-sm text-cyan-100/70 mb-6" data-lang="welcome_sub">تکایە زانیاریەکانت تەواو بکە</p>
+            
+            <form id="onboardingForm" class="space-y-5">
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-cyan-300/80 mb-1" data-lang="age">تەمەن</label>
+                    <input type="number" id="profileAge" min="10" max="100" placeholder="٢٥" required
+                           class="w-full p-3 rounded-xl glass-input text-base">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-cyan-300/80 mb-1" data-lang="weight">کێش (kg)</label>
+                    <input type="number" id="profileWeight" step="0.1" min="30" max="250" placeholder="٧٠" required
+                           class="w-full p-3 rounded-xl glass-input text-base">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-cyan-300/80 mb-1" data-lang="height">باڵا (cm)</label>
+                    <input type="number" id="profileHeight" min="100" max="250" placeholder="١٧٥" required
+                           class="w-full p-3 rounded-xl glass-input text-base">
+                </div>
+                <button type="submit" 
+                        class="w-full btn-primary py-3.5 rounded-xl text-lg font-semibold shadow-lg mt-4">
+                    <span data-lang="start_btn">⚡ دەستپێبکە</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- DASHBOARD HEADER -->
+    <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <div class="h-12 w-12 rounded-full bg-gradient-to-br from-cyan-400 to-lime-400 flex items-center justify-center text-2xl shadow-lg">
+                💪
+            </div>
+            <div>
+                <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">
+                    <span class="text-white">ڤیتا</span><span class="text-cyan-300">فۆرج</span>
+                </h1>
+                <div class="flex items-center gap-2 -mt-0.5">
+                    <span class="text-sm text-cyan-200/70" id="greetingName">وەرزشوان</span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-lime-400/60"></span>
+                    <button id="editProfileBtn" class="text-xs text-cyan-400/80 underline decoration-cyan-500/40 hover:text-lime-300 transition" data-lang="edit_profile">دەستکاری</button>
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-2 text-sm bg-charcoal-900/40 p-2 px-4 rounded-full glass-card">
+            <span class="text-cyan-200/60">🏷️</span>
+            <span id="profileSummary">— kg · — cm</span>
+        </div>
+    </div>
+
+    <!-- HEALTH DASHBOARD -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8">
+        <div class="glass-card rounded-3xl p-5 flex items-center justify-between metric-highlight">
+            <div>
+                <p class="text-xs uppercase tracking-widest text-cyan-300/60" data-lang="bmi_label">BMI</p>
+                <p class="text-5xl font-black mt-1" id="bmiValue">—</p>
+                <p class="text-sm text-slate-300/80 mt-1" id="bmiCategory" data-lang="enter_stats">زانیاری تەندروستی بنووسە</p>
+            </div>
+            <div class="text-6xl opacity-40">⚖️</div>
+        </div>
+        <div class="glass-card rounded-3xl p-5 flex items-center justify-between border-l-lime-400 border-l-4">
+            <div>
+                <p class="text-xs uppercase tracking-widest text-lime-300/70" data-lang="protein_label">پرۆتینی ڕۆژانە</p>
+                <p class="text-5xl font-black mt-1" id="proteinValue">—</p>
+                <p class="text-sm text-slate-300/80 mt-1">~2.0g / kg</p>
+            </div>
+            <div class="text-6xl opacity-40">🥩</div>
+        </div>
+    </div>
+
+    <!-- WORKOUT LOGGER -->
+    <div class="glass-card rounded-3xl p-5 md:p-6 mb-6">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-3xl">📋</span>
+            <h2 class="text-2xl font-semibold text-white" data-lang="log_workout">تۆمارکردنی ڕاهێنان</h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-5">
+            <button data-muscle="Chest" class="muscle-btn px-4 py-2 rounded-full text-sm font-medium glass-input border transition">💪 سنگ</button>
+            <button data-muscle="Back" class="muscle-btn px-4 py-2 rounded-full text-sm font-medium glass-input border transition">🔙 پشت</button>
+            <button data-muscle="Legs" class="muscle-btn px-4 py-2 rounded-full text-sm font-medium glass-input border transition">🦵 قاچ</button>
+            <button data-muscle="Biceps/Triceps" class="muscle-btn px-4 py-2 rounded-full text-sm font-medium glass-input border transition">💪 قۆڵ</button>
+            <button data-muscle="Abs" class="muscle-btn px-4 py-2 rounded-full text-sm font-medium glass-input border transition">🧘 سک</button>
+        </div>
+
+        <form id="workoutForm" class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+            <div class="col-span-2 sm:col-span-1">
+                <label class="block text-[10px] uppercase text-cyan-300/60" data-lang="exercise">ڕاهێنان</label>
+                <input type="text" id="exerciseName" placeholder="پەستانی سنگ" required
+                       class="w-full p-3 rounded-xl glass-input text-sm">
+            </div>
+            <div>
+                <label class="block text-[10px] uppercase text-cyan-300/60" data-lang="sets">سێت</label>
+                <input type="number" id="exerciseSets" min="1" value="3" required
+                       class="w-full p-3 rounded-xl glass-input text-sm">
+            </div>
+            <div>
+                <label class="block text-[10px] uppercase text-cyan-300/60" data-lang="reps">دووبارە</label>
+                <input type="number" id="exerciseReps" min="1" value="10" required
+                       class="w-full p-3 rounded-xl glass-input text-sm">
+            </div>
+            <div>
+                <label class="block text-[10px] uppercase text-cyan-300/60" data-lang="load">کێش (kg)</label>
+                <input type="number" id="exerciseWeight" step="0.5" min="0" value="20" required
+                       class="w-full p-3 rounded-xl glass-input text-sm">
+            </div>
+            <div class="col-span-2 sm:col-span-4 flex justify-end mt-2">
+                <button type="submit" id="addExerciseBtn"
+                        class="btn-primary px-6 py-2.5 rounded-xl font-semibold text-base flex items-center gap-2">
+                    <span>+</span>
+                    <span data-lang="add_exercise">ڕاهێنان زیادبکە</span>
+                </button>
+            </div>
+        </form>
+        <p class="text-xs text-cyan-300/50 mt-2" id="selectedMuscleDisplay">هەڵبژێردرا: سنگ</p>
+    </div>
+
+    <!-- WORKOUT HISTORY -->
+    <div class="glass-card rounded-3xl p-5 md:p-6">
+        <div class="flex justify-between items-center mb-3">
+            <h3 class="text-xl font-semibold flex items-center gap-2"><span>📅</span> <span data-lang="history">مێژووی ڕاهێنان</span></h3>
+            <button id="clearLogsBtn" class="text-xs text-red-300/70 hover:text-red-200 underline decoration-red-400/30" data-lang="clear_all">سڕینەوەی هەموو</button>
+        </div>
+        <div id="logContainer" class="space-y-2 max-h-[500px] overflow-y-auto pr-1">
+            <div class="text-center py-6 text-slate-400/60 italic" data-lang="no_workouts">هێشتا ڕاهێنان تۆمارنەکراوە</div>
+        </div>
+    </div>
+    <div class="h-6"></div>
+</div>
+
+<script>
+    (function() {
+        "use strict";
+
+        // ---------- LANGUAGE SYSTEM ----------
+        const translations = {
+            en: {
+                login_tab: "Login",
+                register_tab: "Register",
+                username: "Username",
+                password: "Password",
+                fullname: "Full Name",
+                confirm_password: "Confirm Password",
+                login_btn: "🚪 Login",
+                register_btn: "📝 Register",
+                logout: "Logout",
+                welcome_title: "WELCOME",
+                welcome_sub: "Please complete your profile",
+                name: "Name",
+                age: "Age",
+                weight: "Weight (kg)",
+                height: "Height (cm)",
+                start_btn: "⚡ START TRACKING",
+                edit_profile: "edit",
+                bmi_label: "Body Mass Index",
+                protein_label: "Daily Protein",
+                enter_stats: "Enter your stats",
+                log_workout: "Log Workout",
+                exercise: "Exercise",
+                sets: "Sets",
+                reps: "Reps",
+                load: "Weight (kg)",
+                add_exercise: "Add exercise",
+                history: "Workout History",
+                clear_all: "clear all",
+                no_workouts: "No workouts logged yet",
+                selected: "Selected:",
+                underweight: "Underweight",
+                healthy: "Healthy weight",
+                overweight: "Overweight",
+                obese: "Obese",
+                athlete: "Athlete",
+                user_exists: "Username already exists",
+                user_not_found: "User not found",
+                wrong_password: "Incorrect password",
+                password_mismatch: "Passwords don't match",
+                registration_success: "Registration successful! Please login.",
+                fill_fields: "Please fill all fields"
+            },
+            ckb: {
+                login_tab: "چوونەژوورەوە",
+                register_tab: "خۆتۆمارکردن",
+                username: "ناوی بەکارهێنەر",
+                password: "وشەی نهێنی",
+                fullname: "ناوی تەواو",
+                confirm_password: "دووبارە وشەی نهێنی",
+                login_btn: "🚪 چوونەژوورەوە",
+                register_btn: "📝 خۆتۆمارکردن",
+                logout: "چوونەدەرەوە",
+                welcome_title: "بەخێربێیت",
+                welcome_sub: "تکایە زانیاریەکانت تەواو بکە",
+                name: "ناو",
+                age: "تەمەن",
+                weight: "کێش (kg)",
+                height: "باڵا (cm)",
+                start_btn: "⚡ دەستپێبکە",
+                edit_profile: "دەستکاری",
+                bmi_label: "ڕێژەی بارستەیی جەستە",
+                protein_label: "پرۆتینی ڕۆژانە",
+                enter_stats: "زانیاری تەندروستی بنووسە",
+                log_workout: "تۆمارکردنی ڕاهێنان",
+                exercise: "ڕاهێنان",
+                sets: "سێت",
+                reps: "دووبارە",
+                load: "کێش (kg)",
+                add_exercise: "ڕاهێنان زیادبکە",
+                history: "مێژووی ڕاهێنان",
+                clear_all: "سڕینەوەی هەموو",
+                no_workouts: "هێشتا ڕاهێنان تۆمارنەکراوە",
+                selected: "هەڵبژێردرا:",
+                underweight: "کەم کێش",
+                healthy: "کێشی تەندروست",
+                overweight: "کێشی زیاد",
+                obese: "قەڵەو",
+                athlete: "وەرزشوان",
+                user_exists: "ئەم ناوی بەکارهێنەرە پێشتر تۆمارکراوە",
+                user_not_found: "بەکارهێنەر نەدۆزرایەوە",
+                wrong_password: "وشەی نهێنی هەڵەیە",
+                password_mismatch: "وشەی نهێنیەکان یەک ناگرنەوە",
+                registration_success: "خۆتۆمارکردن سەرکەوتوو بوو! تکایە بچۆ ژوورەوە",
+                fill_fields: "تکایە هەموو خانەکان پڕبکەرەوە"
+            }
+        };
+
+        let currentLang = 'ckb';
+        let currentUser = null; // { username, fullname, password, profile: { age, weight, height }, workouts: [] }
+        let selectedMuscle = 'Chest';
+        
+        // DOM elements
+        const authModal = document.getElementById('authModal');
+        const mainApp = document.getElementById('mainApp');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const loginTab = document.getElementById('loginTab');
+        const registerTab = document.getElementById('registerTab');
+        const loginError = document.getElementById('loginError');
+        const registerError = document.getElementById('registerError');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const currentUsernameSpan = document.getElementById('currentUsername');
+        
+        const onboardingOverlay = document.getElementById('onboardingOverlay');
+        const onboardingForm = document.getElementById('onboardingForm');
+        const profileAgeInput = document.getElementById('profileAge');
+        const profileWeightInput = document.getElementById('profileWeight');
+        const profileHeightInput = document.getElementById('profileHeight');
+        const greetingNameSpan = document.getElementById('greetingName');
+        const profileSummarySpan = document.getElementById('profileSummary');
+        const bmiValueEl = document.getElementById('bmiValue');
+        const bmiCategoryEl = document.getElementById('bmiCategory');
+        const proteinValueEl = document.getElementById('proteinValue');
+        const editProfileBtn = document.getElementById('editProfileBtn');
+        const workoutForm = document.getElementById('workoutForm');
+        const exerciseName = document.getElementById('exerciseName');
+        const exerciseSets = document.getElementById('exerciseSets');
+        const exerciseReps = document.getElementById('exerciseReps');
+        const exerciseWeight = document.getElementById('exerciseWeight');
+        const selectedMuscleDisplay = document.getElementById('selectedMuscleDisplay');
+        const logContainer = document.getElementById('logContainer');
+        const clearLogsBtn = document.getElementById('clearLogsBtn');
+        const muscleBtns = document.querySelectorAll('.muscle-btn');
+        
+        // Language buttons
+        const langButtons = ['langEn', 'langCkb', 'authLangEn', 'authLangCkb'];
+        
+        // ---------- USER DATA MANAGEMENT ----------
+        function getAllUsers() {
+            const users = localStorage.getItem('fitforge_users');
+            return users ? JSON.parse(users) : {};
+        }
+        
+        function saveAllUsers(users) {
+            localStorage.setItem('fitforge_users', JSON.stringify(users));
+            // Auto-save to file simulation (creates downloadable backup)
+            autoSaveToFile(users);
+        }
+        
+        function autoSaveToFile(users) {
+            // Automatically create a JSON backup in localStorage as file reference
+            const backup = {
+                creator: "@DX_EXPERT",
+                lastUpdate: new Date().toISOString(),
+                totalUsers: Object.keys(users).length,
+                users: users
+            };
+            localStorage.setItem('fitforge_auto_backup', JSON.stringify(backup));
+            
+            // Also trigger a download prompt for the file (once per session)
+            if (!sessionStorage.getItem('backup_created')) {
+                setTimeout(() => {
+                    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `fitforge_users_${new Date().toISOString().split('T')[0]}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    sessionStorage.setItem('backup_created', 'true');
+                }, 1000);
+            }
+        }
+        
+        function saveCurrentUser() {
+            if (!currentUser) return;
+            const users = getAllUsers();
+            users[currentUser.username] = currentUser;
+            saveAllUsers(users);
+        }
+        
+        function loadUserData(username) {
+            const users = getAllUsers();
+            return users[username] || null;
+        }
+        
+        // ---------- AUTH FUNCTIONS ----------
+        function showAuthModal() {
+            authModal.style.display = 'flex';
+            mainApp.classList.add('hidden');
+        }
+        
+        function hideAuthModal() {
+            authModal.style.display = 'none';
+            mainApp.classList.remove('hidden');
+        }
+        
+        function login(username, password) {
+            const users = getAllUsers();
+            const user = users[username];
+            
+            if (!user) {
+                throw new Error(translations[currentLang].user_not_found);
+            }
+            
+            if (user.password !== password) {
+                throw new Error(translations[currentLang].wrong_password);
+            }
+            
+            currentUser = user;
+            localStorage.setItem('fitforge_current_user', username);
+            hideAuthModal();
+            loadUserInterface();
+        }
+        
+        function register(userData) {
+            const users = getAllUsers();
+            
+            if (users[userData.username]) {
+                throw new Error(translations[currentLang].user_exists);
+            }
+            
+            const newUser = {
+                username: userData.username,
+                fullname: userData.fullname,
+                password: userData.password,
+                profile: {
+                    age: '',
+                    weight: null,
+                    height: null
+                },
+                workouts: [],
+                createdAt: new Date().toISOString()
+            };
+            
+            users[userData.username] = newUser;
+            saveAllUsers(users);
+            
+            return newUser;
+        }
+        
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('fitforge_current_user');
+            showAuthModal();
+            loginForm.reset();
+            registerForm.reset();
+        }
+        
+        // ---------- UI LOADING ----------
+        function loadUserInterface() {
+            if (!currentUser) return;
+            
+            currentUsernameSpan.textContent = currentUser.fullname || currentUser.username;
+            
+            // Check if profile is complete
+            if (!currentUser.profile.weight || !currentUser.profile.height) {
+                onboardingOverlay.classList.remove('hidden');
+                // Prefill if exists
+                if (currentUser.profile.age) profileAgeInput.value = currentUser.profile.age;
+                if (currentUser.profile.weight) profileWeightInput.value = currentUser.profile.weight;
+                if (currentUser.profile.height) profileHeightInput.value = currentUser.profile.height;
+            } else {
+                onboardingOverlay.classList.add('hidden');
+            }
+            
+            updateDashboard();
+            renderWorkoutLogs();
+            updateMuscleUI();
+        }
+        
+        function updateDashboard() {
+            if (!currentUser) return;
+            
+            const profile = currentUser.profile;
+            greetingNameSpan.textContent = currentUser.fullname || currentUser.username;
+            
+            const weightVal = profile.weight ? parseFloat(profile.weight).toFixed(1) : '—';
+            const heightVal = profile.height || '—';
+            profileSummarySpan.textContent = `${weightVal} kg · ${heightVal} cm`;
+            
+            if (profile.weight && profile.height) {
+                const w = parseFloat(profile.weight);
+                const h = parseFloat(profile.height) / 100;
+                if (w > 0 && h > 0) {
+                    const bmi = w / (h * h);
+                    bmiValueEl.textContent = bmi.toFixed(1);
+                    let categoryKey = 'enter_stats';
+                    if (bmi < 18.5) categoryKey = 'underweight';
+                    else if (bmi < 25) categoryKey = 'healthy';
+                    else if (bmi < 30) categoryKey = 'overweight';
+                    else categoryKey = 'obese';
+                    bmiCategoryEl.textContent = translations[currentLang][categoryKey] || categoryKey;
+                }
+            } else {
+                bmiValueEl.textContent = '—';
+                bmiCategoryEl.textContent = translations[currentLang].enter_stats;
+            }
+            
+            if (profile.weight) {
+                const proteinGrams = (parseFloat(profile.weight) * 2.0).toFixed(0);
+                proteinValueEl.textContent = `${proteinGrams}g`;
+            } else {
+                proteinValueEl.textContent = '—';
+            }
+        }
+        
+        function renderWorkoutLogs() {
+            if (!logContainer || !currentUser) return;
+            const workouts = currentUser.workouts || [];
+            
+            if (workouts.length === 0) {
+                logContainer.innerHTML = `<div class="text-center py-6 text-slate-400/60 italic">${translations[currentLang].no_workouts}</div>`;
+                return;
+            }
+            
+            const sorted = [...workouts].sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+            let html = '';
+            const muscleNames = {
+                'Chest': currentLang === 'ckb' ? 'سنگ' : 'Chest',
+                'Back': currentLang === 'ckb' ? 'پشت' : 'Back',
+                'Legs': currentLang === 'ckb' ? 'قاچ' : 'Legs',
+                'Biceps/Triceps': currentLang === 'ckb' ? 'قۆڵ' : 'Arms',
+                'Abs': currentLang === 'ckb' ? 'سک' : 'Abs'
+            };
+            
+            sorted.forEach(log => {
+                const date = log.timestamp ? new Date(log.timestamp).toLocaleString(currentLang === 'ckb' ? 'ar' : 'en', { hour:'2-digit', minute:'2-digit', month:'short', day:'numeric'}) : 'recent';
+                const muscleName = muscleNames[log.muscle] || log.muscle;
+                html += `
+                    <div class="workout-log-item p-3 rounded-xl flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">🏋️</span>
+                            <div>
+                                <div class="font-semibold text-white">${log.name || 'exercise'}</div>
+                                <div class="text-xs text-cyan-300/80 flex gap-2">
+                                    <span>${muscleName}</span> • <span>${log.sets} x ${log.reps}</span> • <span>${log.weight} kg</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-slate-400/70 ml-auto">${date}</div>
+                        <button data-logid="${log.id}" class="delete-log-btn text-red-300/60 hover:text-red-200 text-xl leading-5 px-2">&times;</button>
+                    </div>
+                `;
+            });
+            logContainer.innerHTML = html;
+            
+            document.querySelectorAll('.delete-log-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.currentTarget.dataset.logid;
+                    currentUser.workouts = currentUser.workouts.filter(w => w.id !== id);
+                    saveCurrentUser();
+                    renderWorkoutLogs();
+                });
+            });
+        }
+        
+        function updateMuscleUI() {
+            muscleBtns.forEach(btn => {
+                btn.classList.toggle('muscle-selector-active', btn.dataset.muscle === selectedMuscle);
+            });
+            const muscleNames = {
+                'Chest': currentLang === 'ckb' ? 'سنگ' : 'Chest',
+                'Back': currentLang === 'ckb' ? 'پشت' : 'Back',
+                'Legs': currentLang === 'ckb' ? 'قاچ' : 'Legs',
+                'Biceps/Triceps': currentLang === 'ckb' ? 'قۆڵ' : 'Arms',
+                'Abs': currentLang === 'ckb' ? 'سک' : 'Abs'
+            };
+            selectedMuscleDisplay.textContent = `${translations[currentLang].selected} ${muscleNames[selectedMuscle]}`;
+        }
+        
+        function updateMuscleButtonTexts() {
+            const muscleMap = {
+                'Chest': currentLang === 'ckb' ? '💪 سنگ' : '💪 Chest',
+                'Back': currentLang === 'ckb' ? '🔙 پشت' : '🔙 Back',
+                'Legs': currentLang === 'ckb' ? '🦵 قاچ' : '🦵 Legs',
+                'Biceps/Triceps': currentLang === 'ckb' ? '💪 قۆڵ' : '💪 Arms',
+                'Abs': currentLang === 'ckb' ? '🧘 سک' : '🧘 Abs'
+            };
+            muscleBtns.forEach(btn => {
+                const muscle = btn.dataset.muscle;
+                if (muscleMap[muscle]) btn.innerHTML = muscleMap[muscle];
+            });
+        }
+        
+        // ---------- LANGUAGE SYSTEM ----------
+        function setLanguage(lang) {
+            currentLang = lang;
+            const dir = lang === 'ckb' ? 'rtl' : 'ltr';
+            document.documentElement.dir = dir;
+            document.documentElement.lang = lang === 'ckb' ? 'ckb' : 'en';
+            
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                const isActive = (btn.id.includes('En') && lang === 'en') || (btn.id.includes('Ckb') && lang === 'ckb');
+                btn.classList.toggle('active', isActive);
+            });
+            
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                const key = el.dataset.lang;
+                if (translations[lang] && translations[lang][key]) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                        el.placeholder = translations[lang][key];
+                    } else {
+                        el.textContent = translations[lang][key];
+                    }
+                }
+            });
+            
+            updateMuscleButtonTexts();
+            if (currentUser) {
+                updateDashboard();
+                renderWorkoutLogs();
+                updateMuscleUI();
+            }
+            localStorage.setItem('fitforge_lang', lang);
+        }
+        
+        // ---------- EVENT LISTENERS ----------
+        // Tab switching
+        loginTab.addEventListener('click', () => {
+            loginTab.classList.add('active');
+            registerTab.classList.remove('active');
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+            loginError.classList.add('hidden');
+            registerError.classList.add('hidden');
+        });
+        
+        registerTab.addEventListener('click', () => {
+            registerTab.classList.add('active');
+            loginTab.classList.remove('active');
+            registerForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+            loginError.classList.add('hidden');
+            registerError.classList.add('hidden');
+        });
+        
+        // Login
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                login(username, password);
+                loginError.classList.add('hidden');
+            } catch (error) {
+                loginError.textContent = error.message;
+                loginError.classList.remove('hidden');
+            }
+        });
+        
+        // Register
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('regUsername').value.trim();
+            const fullname = document.getElementById('regFullname').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            try {
+                if (!username || !fullname || !password) {
+                    throw new Error(translations[currentLang].fill_fields);
+                }
+                
+                if (password !== confirmPassword) {
+                    throw new Error(translations[currentLang].password_mismatch);
+                }
+                
+                register({ username, fullname, password });
+                registerError.classList.add('hidden');
+                alert(translations[currentLang].registration_success);
+                
+                // Switch to login tab
+                loginTab.click();
+                document.getElementById('loginUsername').value = username;
+                registerForm.reset();
+            } catch (error) {
+                registerError.textContent = error.message;
+                registerError.classList.remove('hidden');
+            }
+        });
+        
+        // Logout
+        logoutBtn.addEventListener('click', logout);
+        
+        // Onboarding
+        onboardingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const age = profileAgeInput.value.trim();
+            const weight = parseFloat(profileWeightInput.value);
+            const height = parseFloat(profileHeightInput.value);
+            
+            if (!age || isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) {
+                alert(translations[currentLang].fill_fields);
+                return;
+            }
+            
+            currentUser.profile = { age, weight, height };
+            saveCurrentUser();
+            updateDashboard();
+            onboardingOverlay.classList.add('hidden');
+        });
+        
+        editProfileBtn.addEventListener('click', () => {
+            if (currentUser.profile.age) profileAgeInput.value = currentUser.profile.age;
+            if (currentUser.profile.weight) profileWeightInput.value = currentUser.profile.weight;
+            if (currentUser.profile.height) profileHeightInput.value = currentUser.profile.height;
+            onboardingOverlay.classList.remove('hidden');
+        });
+        
+        // Workout form
+        workoutForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentUser.profile.weight) {
+                alert(translations[currentLang].enter_stats);
+                onboardingOverlay.classList.remove('hidden');
+                return;
+            }
+            
+            const name = exerciseName.value.trim();
+            const sets = parseInt(exerciseSets.value, 10);
+            const reps = parseInt(exerciseReps.value, 10);
+            const weight = parseFloat(exerciseWeight.value);
+            
+            if (!name || sets < 1 || reps < 1 || isNaN(weight) || weight < 0) {
+                alert(translations[currentLang].fill_fields);
+                return;
+            }
+            
+            const newLog = {
+                id: crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36),
+                muscle: selectedMuscle,
+                name: name,
+                sets: sets,
+                reps: reps,
+                weight: weight,
+                timestamp: new Date().toISOString()
+            };
+            
+            if (!currentUser.workouts) currentUser.workouts = [];
+            currentUser.workouts.push(newLog);
+            saveCurrentUser();
+            renderWorkoutLogs();
+            
+            exerciseName.value = '';
+            exerciseSets.value = 3;
+            exerciseReps.value = 10;
+            exerciseWeight.value = 20;
+        });
+        
+        muscleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedMuscle = btn.dataset.muscle;
+                updateMuscleUI();
+            });
+        });
+        
+        clearLogsBtn.addEventListener('click', () => {
+            const confirmMsg = currentLang === 'ckb' ? 'دڵنیایت دەتەوێ هەموو ڕاهێنانەکان بسڕیتەوە؟' : 'Delete all workout logs?';
+            if (currentUser.workouts?.length && confirm(confirmMsg)) {
+                currentUser.workouts = [];
+                saveCurrentUser();
+                renderWorkoutLogs();
+            }
+        });
+        
+        // Language switchers
+        document.querySelectorAll('#langEn, #authLangEn').forEach(btn => {
+            btn.addEventListener('click', () => setLanguage('en'));
+        });
+        document.querySelectorAll('#langCkb, #authLangCkb').forEach(btn => {
+            btn.addEventListener('click', () => setLanguage('ckb'));
+        });
+        
+        // ---------- INITIALIZATION ----------
+        function initialize() {
+            // Load language preference
+            const savedLang = localStorage.getItem('fitforge_lang');
+            if (savedLang) currentLang = savedLang;
+            setLanguage(currentLang);
+            
+            // Check for existing session
+            const savedUsername = localStorage.getItem('fitforge_current_user');
+            if (savedUsername) {
+                const user = loadUserData(savedUsername);
+                if (user) {
+                    currentUser = user;
+                    hideAuthModal();
+                    loadUserInterface();
+                    return;
+                }
+            }
+            
+            // Show auth modal
+            showAuthModal();
+        }
+        
+        initialize();
+    })();
+</script>
+<style>
+    .muscle-btn { background: rgba(14, 26, 32, 0.7); backdrop-filter: blur(6px); border-color: #1e4a4a; }
+    .muscle-btn:hover { background: #0b2b2b; border-color: #0ef7cf; }
+    .delete-log-btn { transition: 0.15s; }
+    .delete-log-btn:hover { background: #2a1a1f40; border-radius: 999px; }
+</style>
+</body>
+</html>
